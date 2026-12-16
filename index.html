@@ -12,12 +12,16 @@
     :root[data-theme="dark"] { --bg: #121212; --fg: #e8e8e8; --btn-bg: #2a2a2a; --btn-border: #555555; color-scheme: dark; }
     body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.6; background: var(--bg); color: var(--fg); }
     #theme-toggle { position: fixed; top: 1rem; right: 1rem; padding: 0.4rem 0.8rem; font: inherit; color: var(--fg); background: var(--btn-bg); border: 1px solid var(--btn-border); border-radius: 0.4rem; cursor: pointer; }
+    footer { margin-top: 3rem; font-size: 0.875rem; color: var(--fg); opacity: 0.7; }
   </style>
 </head>
 <body>
   <button id="theme-toggle" type="button" aria-pressed="false">다크 모드</button>
   <h1>Sandbox</h1>
   <p>AI 에이전트 테스트용 정적 페이지입니다.</p>
+  <footer>
+    <p>&copy; 2026 Sandbox. All rights reserved.</p>
+  </footer>
   <script>
     (function () {
       var root = document.documentElement;
