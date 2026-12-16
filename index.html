@@ -4,12 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sandbox</title>
+  <script>
+    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+  </script>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.6; }
+    :root { --bg: #ffffff; --fg: #1a1a1a; --btn-bg: #f0f0f0; --btn-border: #cccccc; color-scheme: light; }
+    :root[data-theme="dark"] { --bg: #121212; --fg: #e8e8e8; --btn-bg: #2a2a2a; --btn-border: #555555; color-scheme: dark; }
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.6; background: var(--bg); color: var(--fg); }
+    #theme-toggle { position: fixed; top: 1rem; right: 1rem; padding: 0.4rem 0.8rem; font: inherit; color: var(--fg); background: var(--btn-bg); border: 1px solid var(--btn-border); border-radius: 0.4rem; cursor: pointer; }
   </style>
 </head>
 <body>
+  <button id="theme-toggle" type="button" aria-pressed="false">다크 모드</button>
   <h1>Sandbox</h1>
   <p>AI 에이전트 테스트용 정적 페이지입니다.</p>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      function render() {
+        var dark = root.dataset.theme === 'dark';
+        btn.textContent = dark ? '라이트 모드' : '다크 모드';
+        btn.setAttribute('aria-pressed', String(dark));
+      }
+      btn.addEventListener('click', function () {
+        var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        if (next === 'dark') root.dataset.theme = 'dark'; else delete root.dataset.theme;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        render();
+      });
+      render();
+    })();
+  </script>
 </body>
 </html>
