@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 - Sandbox</title>
+  <script>
+    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+  </script>
+  <style>
+    :root { --bg: #ffffff; --fg: #1a1a1a; --muted: #666666; --btn-bg: #f0f0f0; --btn-border: #cccccc; --accent: #1a1a1a; --accent-fg: #ffffff; --err: #c62828; --invalid-bg: #fffafa; --info: #1d4f91; --info-bg: #eef4fb; --info-border: #c9dbf2; color-scheme: light; }
+    :root[data-theme="dark"] { --bg: #121212; --fg: #e8e8e8; --muted: #a0a0a0; --btn-bg: #2a2a2a; --btn-border: #555555; --accent: #e8e8e8; --accent-fg: #121212; --err: #ff8a80; --invalid-bg: #2a1a1a; --info: #9cc3f5; --info-bg: #16222f; --info-border: #2c4a6b; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.6; background: var(--bg); color: var(--fg); }
+    .top-nav { position: fixed; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; align-items: center; }
+    .top-nav a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; padding: 0.4rem 0.2rem; }
+    #theme-toggle { padding: 0.4rem 0.8rem; font: inherit; color: var(--fg); background: var(--btn-bg); border: 1px solid var(--btn-border); border-radius: 0.4rem; cursor: pointer; }
+    .card { max-width: 24rem; margin: 0 auto; border: 1px solid var(--btn-border); border-radius: 0.6rem; padding: 1.75rem 1.5rem; }
+    h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+    .sub { margin: 0 0 1.5rem; color: var(--muted); font-size: 0.9375rem; }
+    .field { margin-bottom: 1.1rem; }
+    label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.35rem; }
+    input { width: 100%; font: inherit; padding: 0.6rem 0.75rem; border: 1px solid var(--btn-border); border-radius: 0.4rem; background: var(--bg); color: var(--fg); }
+    input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    input[aria-invalid="true"] { border-color: var(--err); background: var(--invalid-bg); }
+    .err { margin: 0.35rem 0 0; font-size: 0.8125rem; color: var(--err); }
+    .err:empty { display: none; }
+    .submit { width: 100%; font: inherit; font-weight: 600; padding: 0.7rem; border: 0; border-radius: 0.4rem; background: var(--accent); color: var(--accent-fg); margin-top: 0.4rem; cursor: pointer; }
+    .alert { padding: 0.7rem 0.85rem; border-radius: 0.4rem; font-size: 0.875rem; margin-bottom: 1.1rem; color: var(--info); background: var(--info-bg); border: 1px solid var(--info-border); }
+    .alert[hidden] { display: none; }
+    .back { display: inline-block; margin-top: 1.25rem; font-size: 0.875rem; color: var(--muted); }
+    footer { margin-top: 3rem; font-size: 0.875rem; color: var(--fg); opacity: 0.7; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="index.html">홈</a>
+    <button id="theme-toggle" type="button" aria-pressed="false">다크 모드</button>
+  </nav>
+  <main class="card">
+    <h1>로그인</h1>
+    <p class="sub">이메일과 비밀번호를 입력하세요.</p>
+    <div id="login-status" class="alert" role="status" hidden></div>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="email">이메일</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+        <p id="email-error" class="err"></p>
+      </div>
+      <div class="field">
+        <label for="password">비밀번호</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호">
+        <p id="password-error" class="err"></p>
+      </div>
+      <button class="submit" type="submit">로그인</button>
+    </form>
+    <a class="back" href="index.html">← 홈으로</a>
+  </main>
+  <footer>
+    <p>&copy; 2026 Sandbox. All rights reserved.</p>
+  </footer>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      function render() {
+        var dark = root.dataset.theme === 'dark';
+        btn.textContent = dark ? '라이트 모드' : '다크 모드';
+        btn.setAttribute('aria-pressed', String(dark));
+      }
+      btn.addEventListener('click', function () {
+        var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        if (next === 'dark') root.dataset.theme = 'dark'; else delete root.dataset.theme;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        render();
+      });
+      render();
+    })();
+
+    (function () {
+      var form = document.getElementById('login-form');
+      var email = document.getElementById('email');
+      var password = document.getElementById('password');
+      var status = document.getElementById('login-status');
+      var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      function setError(input, message) {
+        var err = document.getElementById(input.id + '-error');
+        err.textContent = message;
+        if (message) {
+          input.setAttribute('aria-invalid', 'true');
+          input.setAttribute('aria-describedby', err.id);
+        } else {
+          input.removeAttribute('aria-invalid');
+          input.removeAttribute('aria-describedby');
+        }
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        status.hidden = true;
+        status.textContent = '';
+
+        var emailValue = email.value.trim();
+        var emailMsg = !emailValue ? '이메일을 입력해 주세요.'
+          : !EMAIL_RE.test(emailValue) ? '이메일 형식이 올바르지 않습니다.' : '';
+        var passwordMsg = password.value ? '' : '비밀번호를 입력해 주세요.';
+        setError(email, emailMsg);
+        setError(password, passwordMsg);
+
+        if (emailMsg) { email.focus(); return; }
+        if (passwordMsg) { password.focus(); return; }
+
+        status.textContent = '로그인 기능은 준비 중입니다.';
+        status.hidden = false;
+      });
+    })();
+  </script>
+</body>
+</html>
