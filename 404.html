@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>페이지를 찾을 수 없습니다 - Sandbox</title>
+  <script>
+    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+  </script>
+  <style>
+    :root { --bg: #ffffff; --fg: #1a1a1a; --muted: #666666; --btn-bg: #f0f0f0; --btn-border: #cccccc; --accent: #1a1a1a; --accent-fg: #ffffff; color-scheme: light; }
+    :root[data-theme="dark"] { --bg: #121212; --fg: #e8e8e8; --muted: #a0a0a0; --btn-bg: #2a2a2a; --btn-border: #555555; --accent: #e8e8e8; --accent-fg: #121212; color-scheme: dark; }
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.6; background: var(--bg); color: var(--fg); }
+    .top-nav { position: fixed; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; align-items: center; }
+    .top-nav a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; padding: 0.4rem 0.2rem; }
+    #theme-toggle { padding: 0.4rem 0.8rem; font: inherit; color: var(--fg); background: var(--btn-bg); border: 1px solid var(--btn-border); border-radius: 0.4rem; cursor: pointer; }
+    .not-found { text-align: center; padding: 2rem 0; }
+    .code { font-size: 4.5rem; font-weight: 700; line-height: 1; margin: 0; letter-spacing: 0.05em; }
+    h1 { font-size: 1.5rem; margin: 1rem 0 0.5rem; }
+    .sub { margin: 0 0 1.75rem; color: var(--muted); }
+    .home { display: inline-block; font-weight: 600; padding: 0.7rem 1.4rem; border-radius: 0.4rem; background: var(--accent); color: var(--accent-fg); text-decoration: none; }
+    .home:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    footer { margin-top: 3rem; font-size: 0.875rem; color: var(--fg); opacity: 0.7; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a class="home-link" href="/">홈</a>
+    <button id="theme-toggle" type="button" aria-pressed="false">다크 모드</button>
+  </nav>
+  <main class="not-found">
+    <p class="code" aria-hidden="true">404</p>
+    <h1>페이지를 찾을 수 없습니다</h1>
+    <p class="sub">주소가 잘못되었거나 페이지가 옮겨졌을 수 있습니다.</p>
+    <a class="home home-link" href="/">홈으로 가기</a>
+  </main>
+  <footer>
+    <p>&copy; 2026 Sandbox. All rights reserved.</p>
+  </footer>
+  <script>
+    (function () {
+      // 404 페이지는 아무 깊이의 주소에서나 보이므로 상대 경로 대신 사이트 루트로 보낸다.
+      // GitHub Pages 프로젝트 사이트(user.github.io/<repo>/)면 저장소 경로가 루트다.
+      var home = '/';
+      if (/\.github\.io$/.test(location.hostname)) {
+        var first = location.pathname.split('/')[1];
+        if (first && first !== '404.html') home = '/' + first + '/';
+      }
+      var links = document.querySelectorAll('.home-link');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', home);
+    })();
+
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      function render() {
+        var dark = root.dataset.theme === 'dark';
+        btn.textContent = dark ? '라이트 모드' : '다크 모드';
+        btn.setAttribute('aria-pressed', String(dark));
+      }
+      btn.addEventListener('click', function () {
+        var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        if (next === 'dark') root.dataset.theme = 'dark'; else delete root.dataset.theme;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
